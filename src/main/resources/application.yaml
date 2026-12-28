@@ -1,0 +1,6 @@
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+  application:
+    name: Customer-Support-Reply-Assistant-Demo
