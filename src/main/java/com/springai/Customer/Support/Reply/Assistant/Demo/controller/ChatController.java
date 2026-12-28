@@ -1,6 +1,7 @@
 package com.springai.Customer.Support.Reply.Assistant.Demo.controller;
 
 import com.springai.Customer.Support.Reply.Assistant.Demo.dto.Complaint;
+import com.springai.Customer.Support.Reply.Assistant.Demo.dto.ReplyOutput;
 import com.springai.Customer.Support.Reply.Assistant.Demo.service.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ public class ChatController {
     private ChatService chatService;
 
     @PostMapping("/chat")
-    private ResponseEntity<String> reply(@RequestBody Complaint complaint){
+    private ResponseEntity<ReplyOutput> reply(@RequestBody Complaint complaint){
         return ResponseEntity.ok(chatService.reply(complaint));
     }
 }

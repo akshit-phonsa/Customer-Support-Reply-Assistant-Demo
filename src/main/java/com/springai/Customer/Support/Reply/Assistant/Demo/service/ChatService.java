@@ -1,6 +1,7 @@
 package com.springai.Customer.Support.Reply.Assistant.Demo.service;
 
 import com.springai.Customer.Support.Reply.Assistant.Demo.dto.Complaint;
+import com.springai.Customer.Support.Reply.Assistant.Demo.dto.ReplyOutput;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -32,7 +33,7 @@ public class ChatService {
         this.openAiChatClient = ChatClient.builder(chatModel).build();
     }
 
-    public String reply(Complaint complaint) {
+    public ReplyOutput reply(Complaint complaint) {
 //        SystemPromptTemplate systemPromptTemplate = SystemPromptTemplate.builder()
 //                .resource(resource)
 //                .build();
@@ -42,13 +43,21 @@ public class ChatService {
                 .variables(variables)
                 .build();
         try {
-            return openAiChatClient
+            ChatResponse chatResponse = openAiChatClient
                     .prompt()
 //                    .system("")
                     .system(systemPromptTemplate.getTemplate())
                     .user(complaint.toString())
                     .call()
-                    .content();
+                    .chatResponse();
+
+            return ReplyOutput.builder()
+                    .reply(chatResponse.getResult().getOutput().getText())
+                    .model(chatResponse.getMetadata().getModel())
+                    .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
+                    .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
+                    .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
+                    .build();
         } catch (Exception e) {
             log.error("Exception occurred: {}", e);
             throw e;
