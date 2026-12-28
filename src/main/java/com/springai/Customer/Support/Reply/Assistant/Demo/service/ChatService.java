@@ -46,7 +46,7 @@ public class ChatService {
             ChatResponse chatResponse = openAiChatClient
                     .prompt()
 //                    .system("")
-                    .system(systemPromptTemplate.getTemplate())
+                    .system(systemPromptTemplate.render())
                     .user(complaint.toString())
                     .call()
                     .chatResponse();
@@ -64,18 +64,39 @@ public class ChatService {
         }
     }
 
-    public Flux<String> stream(String query) {
-        //UserMessage userMessage = new UserMessage(query);
-        //SystemMessage systemMessage = new SystemMessage("You are a senior java developer");
-        /*SystemPromptTemplate systemPromptTemplate = SystemPromptTemplate.builder()
+    public Flux<ReplyOutput> streamReply(Complaint complaint) {
+        Map<String, Object> variables = Map.of("tone", complaint.getTone(), "customerName", complaint.getCustomerName());
+        PromptTemplate systemPromptTemplate = PromptTemplate.builder()
                 .resource(resource)
-                .build();*/
-        //Prompt systemPrompt = new Prompt(new SystemMessage(resource));
-        //Prompt systemPrompt = systemPromptTemplate.create(Map.of("user", "Dhruv"));
+                .variables(variables)
+                .build();
         return openAiChatClient
                 .prompt()
-                .user(query)
+//                    .system("")
+                .system(systemPromptTemplate.render())
+                .user(complaint.toString())
                 .stream()
-                .content();
+                .chatResponse()
+                .map(chatResponse -> {
+
+                    var result = chatResponse.getResult();
+                    var metadata = chatResponse.getMetadata();
+                    var usage = metadata.getUsage();
+
+                    return ReplyOutput.builder()
+                            .reply(result != null
+                                    ? result.getOutput().getText()
+                                    : "")
+                            .model(metadata.getModel())
+                            .inputToken(usage != null
+                                    ? usage.getPromptTokens()
+                                    : 0)
+                            .outputToken(usage != null
+                                    ? usage.getCompletionTokens()
+                                    : 0)
+                            .finishReason(result != null
+                                    ? result.getMetadata().getFinishReason()
+                                    : null).build();
+                }).doOnError(e -> log.error("Exception occurred: {}", e));
     }
 }
