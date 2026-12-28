@@ -5,10 +5,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+
+import java.util.Map;
 
 @Service
 @Slf4j
@@ -17,6 +22,9 @@ public class ChatService {
     private final ChatClient groqChatClient;
 
     private final ChatClient openAiChatClient;
+
+    @Value("classpath:/prompts/support-system.st")
+    private Resource resource;
 
     public ChatService(@Qualifier("groqChatClient") ChatClient chatClient,
                        @Qualifier("openAiChatModel") ChatModel chatModel) {
@@ -28,10 +36,16 @@ public class ChatService {
 //        SystemPromptTemplate systemPromptTemplate = SystemPromptTemplate.builder()
 //                .resource(resource)
 //                .build();
+        Map<String, Object> variables = Map.of("tone", complaint.getTone(), "customerName", complaint.getCustomerName());
+        PromptTemplate systemPromptTemplate = PromptTemplate.builder()
+                .resource(resource)
+                .variables(variables)
+                .build();
         try {
             return openAiChatClient
                     .prompt()
-                    .system("You are a Customer Support Reply Agent. User will give you a complaint and you will generate a reply to the complaint in the tone specified by the user. The reply should be concise and to the point.")
+//                    .system("")
+                    .system(systemPromptTemplate.getTemplate())
                     .user(complaint.toString())
                     .call()
                     .content();
