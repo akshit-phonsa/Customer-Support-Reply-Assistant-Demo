@@ -44,20 +44,45 @@ public class ChatService {
                 .variables(variables)
                 .build();
         if("groq".equalsIgnoreCase(provider)){
-            ChatResponse chatResponse = groqChatClient
-                    .prompt()
-                    .system(systemPromptTemplate.render())
-                    .user(complaint.toString())
-                    .call()
-                    .chatResponse();
+            try {
+                ChatResponse chatResponse = groqChatClient
+                        .prompt()
+                        .system(systemPromptTemplate.render())
+                        .user(complaint.toString())
+                        .call()
+                        .chatResponse();
 
-            return ReplyOutput.builder()
-                    .reply(chatResponse.getResult().getOutput().getText())
-                    .model(chatResponse.getMetadata().getModel())
-                    .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
-                    .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
-                    .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
-                    .build();
+                return ReplyOutput.builder()
+                        .reply(chatResponse.getResult().getOutput().getText())
+                        .model(chatResponse.getMetadata().getModel())
+                        .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
+                        .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
+                        .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
+                        .build();
+            } catch (Exception e) {
+                log.error("Error occurred while processing chat request", e);
+//                throw new RuntimeException(e);
+                try {
+                    ChatResponse chatResponse = openAiChatClient
+                            .prompt()
+                            .system(systemPromptTemplate.render())
+                            .user(complaint.toString())
+                            .call()
+                            .chatResponse();
+
+                    return ReplyOutput.builder()
+                            .reply(chatResponse.getResult().getOutput().getText())
+                            .model(chatResponse.getMetadata().getModel())
+                            .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
+                            .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
+                            .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
+                            .build();
+                } catch (Exception ex) {
+                    log.error("Unable to call groq as well as openai chatmodels " + ex.getMessage());
+                    throw new RuntimeException(ex);
+                }
+
+            }
         }
         try {
             ChatResponse chatResponse = openAiChatClient
