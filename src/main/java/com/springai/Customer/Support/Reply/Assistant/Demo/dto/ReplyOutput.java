@@ -11,9 +11,9 @@ public class ReplyOutput {
 
     private String model;
 
-    private Integer inputToken;
+    private Integer inputTokens;
 
-    private Integer outputToken;
+    private Integer outputTokens;
 
     private String finishReason;
 }

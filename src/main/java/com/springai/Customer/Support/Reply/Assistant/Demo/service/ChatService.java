@@ -47,16 +47,20 @@ public class ChatService {
             try {
                 ChatResponse chatResponse = groqChatClient
                         .prompt()
-                        .system(systemPromptTemplate.render())
-                        .user(complaint.toString())
+                        .system(system -> system
+                                .text(resource)
+                                .param("customerName",
+                                        complaint.getCustomerName())
+                                .param("tone", complaint.getTone()))
+                        .user(complaint.getComplaint())
                         .call()
                         .chatResponse();
 
                 return ReplyOutput.builder()
                         .reply(chatResponse.getResult().getOutput().getText())
                         .model(chatResponse.getMetadata().getModel())
-                        .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
-                        .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
+                        .inputTokens(chatResponse.getMetadata().getUsage().getPromptTokens())
+                        .outputTokens(chatResponse.getMetadata().getUsage().getCompletionTokens())
                         .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
                         .build();
             } catch (Exception e) {
@@ -65,16 +69,20 @@ public class ChatService {
                 try {
                     ChatResponse chatResponse = openAiChatClient
                             .prompt()
-                            .system(systemPromptTemplate.render())
-                            .user(complaint.toString())
+                            .system(system -> system
+                                    .text(resource)
+                                    .param("customerName",
+                                            complaint.getCustomerName())
+                                    .param("tone", complaint.getTone()))
+                            .user(complaint.getComplaint())
                             .call()
                             .chatResponse();
 
                     return ReplyOutput.builder()
                             .reply(chatResponse.getResult().getOutput().getText())
                             .model(chatResponse.getMetadata().getModel())
-                            .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
-                            .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
+                            .inputTokens(chatResponse.getMetadata().getUsage().getPromptTokens())
+                            .outputTokens(chatResponse.getMetadata().getUsage().getCompletionTokens())
                             .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
                             .build();
                 } catch (Exception ex) {
@@ -87,16 +95,20 @@ public class ChatService {
         try {
             ChatResponse chatResponse = openAiChatClient
                     .prompt()
-                    .system(systemPromptTemplate.render())
-                    .user(complaint.toString())
+                    .system(system -> system
+                            .text(resource)
+                            .param("customerName",
+                                    complaint.getCustomerName())
+                            .param("tone", complaint.getTone()))
+                    .user(complaint.getComplaint())
                     .call()
                     .chatResponse();
 
             return ReplyOutput.builder()
                     .reply(chatResponse.getResult().getOutput().getText())
                     .model(chatResponse.getMetadata().getModel())
-                    .inputToken(chatResponse.getMetadata().getUsage().getPromptTokens())
-                    .outputToken(chatResponse.getMetadata().getUsage().getCompletionTokens())
+                    .inputTokens(chatResponse.getMetadata().getUsage().getPromptTokens())
+                    .outputTokens(chatResponse.getMetadata().getUsage().getCompletionTokens())
                     .finishReason(chatResponse.getResult().getMetadata().getFinishReason())
                     .build();
         } catch (Exception e) {
@@ -115,9 +127,12 @@ public class ChatService {
         if(provider.equalsIgnoreCase("groq")) {
             return groqChatClient
                     .prompt()
-//                    .system("")
-                    .system(systemPromptTemplate.render())
-                    .user(complaint.toString())
+                    .system(system -> system
+                            .text(resource)
+                            .param("customerName",
+                                    complaint.getCustomerName())
+                            .param("tone", complaint.getTone()))
+                    .user(complaint.getComplaint())
                     .stream()
                     .chatResponse()
                     .map(chatResponse -> {
@@ -131,10 +146,10 @@ public class ChatService {
                                         ? result.getOutput().getText()
                                         : "")
                                 .model(metadata.getModel())
-                                .inputToken(usage != null
+                                .inputTokens(usage != null
                                         ? usage.getPromptTokens()
                                         : 0)
-                                .outputToken(usage != null
+                                .outputTokens(usage != null
                                         ? usage.getCompletionTokens()
                                         : 0)
                                 .finishReason(result != null
@@ -160,10 +175,10 @@ public class ChatService {
                                     ? result.getOutput().getText()
                                     : "")
                             .model(metadata.getModel())
-                            .inputToken(usage != null
+                            .inputTokens(usage != null
                                     ? usage.getPromptTokens()
                                     : 0)
-                            .outputToken(usage != null
+                            .outputTokens(usage != null
                                     ? usage.getCompletionTokens()
                                     : 0)
                             .finishReason(result != null
